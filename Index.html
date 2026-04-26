@@ -4,20 +4,232 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MyShop</title>
-    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        :root {
+            --color-background-primary: #ffffff;
+            --color-background-secondary: #f4f4f4;
+            --color-background-tertiary: #fafafa;
+            --color-background-info: #e7f3ff;
+            --color-text-primary: #1a1a1a;
+            --color-text-secondary: #666666;
+            --color-text-tertiary: #999999;
+            --color-text-info: #007bff;
+            --color-border-secondary: #dddddd;
+            --color-border-tertiary: #eeeeee;
+            --border-radius-md: 6px;
+            --border-radius-lg: 12px;
+        }
+        body { margin: 0; padding: 0; }
+    </style>
 </head>
 <body>
     <div id="root"></div>
 
     <script type="text/babel">
-        // PASTE YOUR ENTIRE shop.jsx CODE HERE
-        // (Remember to remove the "import" and "export" lines at the top/bottom)
-        
-        const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<App />);
-    </script>
-</body>
-</html>
+        [span_4](start_span)const SUPERADMIN_EMAIL = "wmtyywslr@gmail.com";[span_4](end_span)
+        [span_5](start_span)const initialProducts = [[span_5](end_span)
+          { id: 1, name: "Sample Product", price: 29.99, image: "https://via.placeholder.com/200x200?text=Product", description: "A great product!" },
+        ];
+
+        function App() {
+          [span_6](start_span)const [page, setPage] = React.useState("shop");[span_6](end_span)
+          [span_7](start_span)const [products, setProducts] = React.useState(initialProducts);[span_7](end_span)
+          [span_8](start_span)const [adminEmails, setAdminEmails] = React.useState([SUPERADMIN_EMAIL]);[span_8](end_span)
+          [span_9](start_span)const [cart, setCart] = React.useState([]);[span_9](end_span)
+          [span_10](start_span)const [loginEmail, setLoginEmail] = React.useState("");[span_10](end_span)
+          [span_11](start_span)const [loginPass, setLoginPass] = React.useState("");[span_11](end_span)
+          [span_12](start_span)const [isAdmin, setIsAdmin] = React.useState(false);[span_12](end_span)
+          [span_13](start_span)const [currentAdminEmail, setCurrentAdminEmail] = React.useState("");[span_13](end_span)
+          [span_14](start_span)const [loginError, setLoginError] = React.useState("");[span_14](end_span)
+          [span_15](start_span)const [newProduct, setNewProduct] = React.useState({ name: "", price: "", image: "", description: "" });[span_15](end_span)
+          [span_16](start_span)const [addError, setAddError] = React.useState("");[span_16](end_span)
+          [span_17](start_span)const [checkoutDone, setCheckoutDone] = React.useState(false);[span_17](end_span)
+          [span_18](start_span)const [newAdminEmail, setNewAdminEmail] = React.useState("");[span_18](end_span)
+          [span_19](start_span)const [adminEmailError, setAdminEmailError] = React.useState("");[span_19](end_span)
+          [span_20](start_span)const [adminTab, setAdminTab] = React.useState("products");[span_20](end_span)
           
+          [span_21](start_span)const isSuperAdmin = currentAdminEmail === SUPERADMIN_EMAIL;[span_21](end_span)
+
+          const handleLogin = () => {
+            [span_22](start_span)const email = loginEmail.trim().toLowerCase();[span_22](end_span)
+            if (!loginPass.length) { setLoginError("Please enter a password."); return; [span_23](start_span)}
+            if (adminEmails.includes(email)) {
+              setIsAdmin(true);[span_23](end_span)
+              [span_24](start_span)setCurrentAdminEmail(email);[span_24](end_span)
+              [span_25](start_span)setLoginError("");[span_25](end_span)
+              [span_26](start_span)setPage("admin");[span_26](end_span)
+            } else {
+              [span_27](start_span)setLoginError("This email is not authorized as admin.");[span_27](end_span)
+            }
+          };
+
+          const handleLogout = () => {
+            [span_28](start_span)setIsAdmin(false);[span_28](end_span)
+            [span_29](start_span)setCurrentAdminEmail("");[span_29](end_span)
+            [span_30](start_span)setLoginEmail("");[span_30](end_span)
+            [span_31](start_span)setLoginPass("");[span_31](end_span)
+            [span_32](start_span)setPage("shop");[span_32](end_span)
+          };
+
+          [span_33](start_span)const addToCart = (product) => {[span_33](end_span)
+            setCart(prev => {
+              const existing = prev.find(i => i.id === product.id);
+              if (existing) return prev.map(i => i.id === product.id ? { ...i, qty: i.qty + 1 } : i);
+              return [...prev, { ...product, qty: 1 }];
+            });
+          };
+
+          [span_34](start_span)const removeFromCart = (id) => setCart(prev => prev.filter(i => i.id !== id));[span_34](end_span)
+          [span_35](start_span)const decreaseQty = (id) => setCart(prev =>[span_35](end_span)
+            prev.map(i => i.id === id ? { ...i, qty: i.qty - 1 } : i).filter(i => i.qty > 0)
+          );
+          [span_36](start_span)const cartTotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);[span_36](end_span)
+          [span_37](start_span)const cartCount = cart.reduce((sum, i) => sum + i.qty, 0);[span_37](end_span)
+
+          [span_38](start_span)const handleAddProduct = () => {[span_38](end_span)
+            if (!newProduct.name.trim()) { setAddError("Product name is required."); return; [span_39](start_span)}
+            if (!newProduct.price || isNaN(Number(newProduct.price)) || Number(newProduct.price) <= 0) { setAddError("Enter a valid price."); return; }[span_39](end_span)
+            setProducts(prev => [...prev, {
+              id: Date.now(),
+              name: newProduct.name.trim(),
+              price: parseFloat(Number(newProduct.price).toFixed(2)),
+              image: newProduct.image.trim() || "https://via.placeholder.com/200x200?text=No+Image",
+              description: newProduct.description.trim() || "No description."
+            }]);
+            [span_40](start_span)setNewProduct({ name: "", price: "", image: "", description: "" });[span_40](end_span)
+            [span_41](start_span)setAddError("");[span_41](end_span)
+          };
+
+          [span_42](start_span)const handleDeleteProduct = (id) => {[span_42](end_span)
+            [span_43](start_span)setProducts(prev => prev.filter(p => p.id !== id));[span_43](end_span)
+            [span_44](start_span)setCart(prev => prev.filter(i => i.id !== id));[span_44](end_span)
+          };
+
+          const handleAddAdmin = () => {
+            [span_45](start_span)const email = newAdminEmail.trim().toLowerCase();[span_45](end_span)
+            if (!email) { setAdminEmailError("Enter an email address."); return; [span_46](start_span)}
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setAdminEmailError("Enter a valid email address."); return; }[span_46](end_span)
+            if (adminEmails.includes(email)) { setAdminEmailError("This email is already an admin."); return; [span_47](start_span)}
+            setAdminEmails(prev => [...prev, email]);[span_47](end_span)
+            [span_48](start_span)setNewAdminEmail("");[span_48](end_span)
+            [span_49](start_span)setAdminEmailError("");[span_49](end_span)
+          };
+
+          [span_50](start_span)const handleRemoveAdmin = (email) => {[span_50](end_span)
+            [span_51](start_span)if (email === SUPERADMIN_EMAIL) return;[span_51](end_span)
+            [span_52](start_span)setAdminEmails(prev => prev.filter(e => e !== email));[span_52](end_span)
+          };
+
+          [span_53](start_span)const s = {[span_53](end_span)
+            app: { fontFamily: "system-ui, sans-serif", minHeight: "100vh", background: "var(--color-background-tertiary)" },
+            nav: { background: "var(--color-background-primary)", borderBottom: "0.5px solid var(--color-border-tertiary)", padding: "0 24px", display: "flex", alignItems: "center", gap: "16px", height: "56px" },
+            navBrand: { fontWeight: 500, fontSize: "18px", color: "var(--color-text-primary)", marginRight: "auto" },
+            navBtn: (active) => ({ background: active ? "var(--color-background-secondary)" : "transparent", border: "none", padding: "6px 14px", borderRadius: "var(--border-radius-md)", cursor: "pointer", fontSize: "14px", color: active ? "var(--color-text-primary)" : "var(--color-text-secondary)", fontWeight: active ? 500 : 400 }),
+            [span_54](start_span)cartBadge: { background: "#D85A30", color: "#fff", borderRadius: "50%", fontSize: "11px", padding: "1px 6px", fontWeight: 500, marginLeft: "4px" },[span_54](end_span)
+            [span_55](start_span)page: { maxWidth: "960px", margin: "0 auto", padding: "32px 16px" },[span_55](end_span)
+            [span_56](start_span)h1: { fontSize: "22px", fontWeight: 500, marginBottom: "24px", color: "var(--color-text-primary)" },[span_56](end_span)
+            [span_57](start_span)grid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: "16px" },[span_57](end_span)
+            [span_58](start_span)card: { background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", overflow: "hidden" },[span_58](end_span)
+            [span_59](start_span)cardImg: { width: "100%", height: "160px", objectFit: "cover", display: "block" },[span_59](end_span)
+            [span_60](start_span)cardBody: { padding: "12px" },[span_60](end_span)
+            [span_61](start_span)cardName: { fontWeight: 500, fontSize: "15px", marginBottom: "4px", color: "var(--color-text-primary)" },[span_61](end_span)
+            [span_62](start_span)cardDesc: { fontSize: "13px", color: "var(--color-text-secondary)", marginBottom: "8px" },[span_62](end_span)
+            [span_63](start_span)cardPrice: { fontSize: "16px", fontWeight: 500, color: "#1D9E75", marginBottom: "10px" },[span_63](end_span)
+            [span_64](start_span)btnPrimary: { background: "#378ADD", color: "#fff", border: "none", padding: "8px 16px", borderRadius: "var(--border-radius-md)", cursor: "pointer", fontSize: "14px", width: "100%" },[span_64](end_span)
+            [span_65](start_span)btnDanger: { background: "transparent", color: "#E24B4A", border: "0.5px solid #E24B4A", padding: "6px 12px", borderRadius: "var(--border-radius-md)", cursor: "pointer", fontSize: "13px" },[span_65](end_span)
+            [span_66](start_span)input: { width: "100%", padding: "8px 12px", border: "0.5px solid var(--color-border-secondary)", borderRadius: "var(--border-radius-md)", fontSize: "14px", background: "var(--color-background-primary)", color: "var(--color-text-primary)", boxSizing: "border-box", marginBottom: "10px" },[span_66](end_span)
+            [span_67](start_span)label: { fontSize: "13px", color: "var(--color-text-secondary)", marginBottom: "4px", display: "block" },[span_67](end_span)
+            [span_68](start_span)formCard: { background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "24px", maxWidth: "400px" },[span_68](end_span)
+            [span_69](start_span)error: { color: "#E24B4A", fontSize: "13px", marginBottom: "10px" },[span_69](end_span)
+            [span_70](start_span)cartRow: { display: "flex", alignItems: "center", gap: "12px", padding: "12px 0", borderBottom: "0.5px solid var(--color-border-tertiary)" },[span_70](end_span)
+            [span_71](start_span)cartImg: { width: "56px", height: "56px", objectFit: "cover", borderRadius: "var(--border-radius-md)" },[span_71](end_span)
+            [span_72](start_span)qtyBtn: { background: "var(--color-background-secondary)", border: "0.5px solid var(--color-border-tertiary)", width: "28px", height: "28px", borderRadius: "var(--border-radius-md)", cursor: "pointer", fontSize: "16px", color: "var(--color-text-primary)" },[span_72](end_span)
+            [span_73](start_span)adminProductRow: { display: "flex", alignItems: "center", gap: "12px", padding: "12px", background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-md)", marginBottom: "10px" },[span_73](end_span)
+            [span_74](start_span)tagGold: { fontSize: "11px", padding: "2px 8px", borderRadius: "var(--border-radius-md)", background: "#FAEEDA", color: "#633806", fontWeight: 500 },[span_74](end_span)
+            [span_75](start_span)tagBlue: { fontSize: "11px", padding: "2px 8px", borderRadius: "var(--border-radius-md)", background: "var(--color-background-info)", color: "var(--color-text-info)", fontWeight: 500 },[span_75](end_span)
+            [span_76](start_span)tab: (active) => ({ background: "transparent", border: "none", borderBottom: active ? "2px solid #378ADD" : "2px solid transparent", padding: "8px 16px", cursor: "pointer", fontSize: "14px", fontWeight: active ? 500 : 400, color: active ? "var(--color-text-primary)" : "var(--color-text-secondary)", marginBottom: "-1px" }),[span_76](end_span)
+            [span_77](start_span)adminEmailRow: { display: "flex", alignItems: "center", gap: "10px", padding: "10px 14px", background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-md)", marginBottom: "8px" },[span_77](end_span)
+          };
+
+          [span_78](start_span)if (page === "login") return ([span_78](end_span)
+            <div style={s.app}>
+              <nav style={s.nav}>
+                <span style={s.navBrand}>MyShop</span>
+                <button style={s.navBtn(false)} onClick={() => setPage("shop")}>Back to shop</button>
+              </nav>
+              <div style={s.page}>
+                <div style={s.formCard}>
+                  <h1 style={{ ...s.h1, marginBottom: "20px" }}>Admin login</h1>
+                  {loginError && <p style={s.error}>{loginError}</p>}
+                  [span_79](start_span)<label style={s.label}>Email</label>[span_79](end_span)
+                  <input style={s.input} type="email" value={loginEmail} onChange={e => setLoginEmail(e.target.value)} placeholder="your@email.com" />
+                  <label style={s.label}>Password</label>
+                  <input style={s.input} type="password" value={loginPass} onChange={e => setLoginPass(e.target.value)} placeholder="Any password works for now" onKeyDown={e => e.key === "Enter" && handleLogin()} />
+                  <button style={{ ...s.btnPrimary, marginTop: "4px" }} onClick={handleLogin}>Sign in</button>
+                  [span_80](start_span)<p style={{ fontSize: "12px", color: "var(--color-text-tertiary)", marginTop: "12px" }}>Only authorized admin emails can access the admin panel.</p>[span_80](end_span)
+                </div>
+              </div>
+            </div>
+          );
+
+          [span_81](start_span)if (page === "admin") return ([span_81](end_span)
+            <div style={s.app}>
+              <nav style={s.nav}>
+                <span style={s.navBrand}>MyShop</span>
+                <span style={isSuperAdmin ? s.tagGold : s.tagBlue}>{isSuperAdmin ? "Super admin" : "Admin"}</span>
+                <span style={{ fontSize: "13px", color: "var(--color-text-secondary)" }}>{currentAdminEmail}</span>
+                <button style={s.navBtn(false)} onClick={() => setPage("shop")}>View shop</button>
+                <button style={{ ...s.navBtn(false), color: "#E24B4A" }} onClick={handleLogout}>Log out</button>
+              </nav>
+              <div style={s.page}>
+                [span_82](start_span)<h1 style={s.h1}>Admin panel</h1>[span_82](end_span)
+                <div style={{ display: "flex", gap: "4px", marginBottom: "24px", borderBottom: "0.5px solid var(--color-border-tertiary)" }}>
+                  <button style={s.tab(adminTab === "products")} onClick={() => setAdminTab("products")}>Products</button>
+                  {isSuperAdmin && <button style={s.tab(adminTab === "admins")} onClick={() => setAdminTab("admins")}>Manage admins</button>}
+                </div>
+
+                [span_83](start_span){adminTab === "products" && ([span_83](end_span)
+                  [span_84](start_span)<div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "24px" }}>[span_84](end_span)
+                    <div>
+                      <h2 style={{ fontSize: "16px", fontWeight: 500, marginBottom: "16px", color: "var(--color-text-primary)" }}>Add new product</h2>
+                      <div style={s.formCard}>
+                        {addError && <p style={s.error}>{addError}</p>}
+                        [span_85](start_span)<label style={s.label}>Product name *</label>[span_85](end_span)
+                        [span_86](start_span)<input style={s.input} value={newProduct.name} onChange={e => setNewProduct(p => ({ ...p, name: e.target.value }))} placeholder="e.g. Handmade Mug" />[span_86](end_span)
+                        <label style={s.label}>Price ($) *</label>
+                        [span_87](start_span)<input style={s.input} type="number" min="0" step="0.01" value={newProduct.price} onChange={e => setNewProduct(p => ({ ...p, price: e.target.value }))} placeholder="e.g. 19.99" />[span_87](end_span)
+                        <label style={s.label}>Image URL</label>
+                        <input style={s.input} value={newProduct.image} onChange={e => setNewProduct(p => ({ ...p, image: e.target.value }))} placeholder="https://... (optional)" />
+                        <label style={s.label}>Description</label>
+                        <input style={s.input} value={newProduct.description} onChange={e => setNewProduct(p => ({ ...p, description: e.target.value }))} placeholder="Short description (optional)" />
+                        [span_88](start_span)<button style={s.btnPrimary} onClick={handleAddProduct}>Add product</button>[span_88](end_span)
+                      </div>
+                    </div>
+                    <div>
+                      <h2 style={{ fontSize: "16px", fontWeight: 500, marginBottom: "16px", color: "var(--color-text-primary)" }}>Manage products ({products.length})</h2>
+                      [span_89](start_span){products.length === 0 && <p style={{ color: "var(--color-text-secondary)", fontSize: "14px" }}>No products yet.</p>}[span_89](end_span)
+                      {products.map(p => (
+                        <div key={p.id} style={s.adminProductRow}>
+                          <img src={p.image} alt={p.name} style={{ width: "48px", height: "48px", objectFit: "cover", borderRadius: "var(--border-radius-md)" }} />
+                          <div style={{ flex: 1 }}>
+                            [span_90](start_span)<p style={{ fontWeight: 500, fontSize: "14px", margin: 0, color: "var(--color-text-primary)" }}>{p.name}</p>[span_90](end_span)
+                            <p style={{ fontSize: "13px", color: "#1D9E75", margin: 0 }}>${p.price.toFixed(2)}</p>
+                          </div>
+                          [span_91](start_span)<button style={s.btnDanger} onClick={() => handleDeleteProduct(p.id)}>Delete</button>[span_91](end_span)
+                        [span_92](start_span)</div>[span_92](end_span)
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                [span_93](start_span){adminTab === "admins" && isSuperAdmin && ([span_93](end_span)
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "24px" }}>
+                    <div>
+                      [span_94](start_span)<h2 style={{ fontSize: "16px", fontWeight: 500, marginBottom: "16px", color: "var(--color-text-primary)" }}>Add new admin</h2>[span_94](end_span)
+                      <div style={s.formCard}>
+                        {adminEmailError && <p style={s.error}>{adminEmailError}</p>}
+                        <label style={s.label}>Email address</label>
+           
